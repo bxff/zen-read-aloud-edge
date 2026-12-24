@@ -5,7 +5,7 @@ const readerController = (() => {
   let blocks = [], voices = [], blockIndex = 0, position = 0;
   let generation = 0, base = 0, limit = 0, wordEnd = 0;
   let playing = false, speaking = false;
-  let stream, primed;
+  let stream, batch, primed;
   let voiceId = "", preferred = "", rate = 1;
   const lang = document.documentElement.lang || navigator.language;
   const lineKey = "read-aloud-edge-line", wordKey = "read-aloud-edge-word";
@@ -79,7 +79,7 @@ const readerController = (() => {
     revealWordHorizontally(word);
   }
   function cancel() {
-    generation++; stream = null; stopTimer();
+    generation++; stream = batch = null; stopTimer();
     speaking = false;
     if (port) { try { port.postMessage({type: "cancel"}); } catch {} }
   }
@@ -108,6 +108,19 @@ const readerController = (() => {
     }
     return null;
   }
+  // Keep consecutive short DOM blocks (especially table cells) in one native
+  // network utterance; map its UTF-16 word offsets back to the original blocks.
+  function nativeBatch(first) {
+    let pieces=[], text="", part=first;
+    while (part) {
+      const piece=blocks[part.block].text.slice(part.start,part.end);
+      if(pieces.length && text.length+1+piece.length>900) break;
+      if(pieces.length) text+="\n";
+      pieces.push({...part,offset:text.length}); text+=piece;
+      part=passage(part.block,part.end);
+    }
+    return {text,pieces};
+  }
   function supplyNext() {
     const previous = stream.tail;
     const next = passage(previous.block, previous.end);
@@ -126,9 +139,10 @@ const readerController = (() => {
     blockIndex = first.block; base = position = first.start; limit = first.end;
     const continuous = voiceId.startsWith("local/") && !voiceId.startsWith("local/system/");
     stream = continuous ? {parts:new Map([[0, first]]), tail:first, serial:0} : null;
+    batch = voices.find(v=>v.id === voiceId)?.batchText ? nativeBatch(first) : null;
     speaking = false;
     const id = ++generation;
-    port.postMessage({type:"speak", id, text:blocks[blockIndex].text.slice(base,limit), voice:voiceId, rate, continuous});
+    port.postMessage({type:"speak", id, text:batch?.text ?? blocks[blockIndex].text.slice(base,limit), voice:voiceId, rate, continuous});
     stopTimer();
     if (!voiceId.startsWith("local/")) timer = setTimeout(() => fail("The speech service took too long to respond. Check its settings and try again."), 20000);
     refresh();
@@ -168,6 +182,9 @@ const readerController = (() => {
     }
     if (event.id !== generation) return;
     if (event.kind === "need" && stream) {supplyNext(); return;}
+    if (event.kind === "retrying" && playing) {
+      stopTimer(); bar.message(event.message,true); return;
+    }
     if (event.kind === "progress") {bar.message(event.message,true); return;}
     if (event.kind === "buffering" && playing) {bar.message("Preparing next passage…",true); return;}
     if (event.kind === "buffered") {bar.message(""); return;}
@@ -184,7 +201,14 @@ const readerController = (() => {
           stream.parts.delete(index);
         }
       }
-      position = base + event.offset;
+      let offset=event.offset;
+      if (batch) {
+        const piece=batch.pieces.find(p=>offset>=p.offset && offset<p.offset+p.end-p.start);
+        if (!piece) return;
+        if (blockIndex !== piece.block) {blockIndex=piece.block; refresh();}
+        base=piece.start; limit=piece.end; offset-=piece.offset;
+      }
+      position = base + offset;
       const block = blocks[blockIndex];
       const fallback = () => readerText.words(block, lang).find(w => w.end > position)?.end || position + 1;
       wordEnd = Math.min(limit, event.length > 0 ? position + event.length : fallback());
@@ -194,6 +218,9 @@ const readerController = (() => {
       speaking = false;
       if (stream) {
         blockIndex = stream.tail.block; limit = stream.tail.end; stream = null;
+      }
+      if (batch) {
+        const last=batch.pieces.at(-1); blockIndex=last.block; limit=last.end; batch=null;
       }
       position = limit;
       if (playing) speak();

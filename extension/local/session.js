@@ -27,7 +27,7 @@ function openVoiceSession(client) {
     }));
     const online = service?.voices && ["native","timed-json"].includes(service.format) ? service.voices.map(v => ({
       id:providerVoiceId(service,v),name:v.name,lang:v.lang,provider:service.name || "Speech API",
-      local:service.format === "native" && Boolean(v.local)
+      batchText:service.format === "native" && !v.local, local:service.format === "native" && Boolean(v.local)
     })) : service ? [{id:"remote/"+service.id,name:service.voice || new URL(service.endpoint).hostname,lang:service.language,
       provider:service.name || "Speech API",local:false}] : [];
     send({kind:"voices",voices:[...system,...online,...builtInVoiceList]});
