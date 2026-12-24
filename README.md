@@ -13,6 +13,8 @@ Select a word and press `Cmd+Shift+U` on macOS or `Ctrl+Shift+U` on Windows to c
 
 Re-run the connector installer and install the new `Read-Aloud-Core.xpi` over the existing add-on (refresh the page afterward). Online native voices now combine nearby short text blocks into fewer requests, and transient failures recover from the last reported word with bounded retries. A repeated word during recovery is preferable to skipping an unheard word. Sustained network loss can still interrupt online voices; select a local system voice for offline reading.
 
+If online speech times out before any audio starts, re-run the connector installer to update the native worker (the extension XPI does not need reinstalling).
+
 Offline regression checks (Node.js):
 
 ```sh

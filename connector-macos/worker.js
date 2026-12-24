@@ -1,5 +1,5 @@
 /* Runs only in the private Edge process. No text or audio is persisted. */
-function createReader(synth, Utterance, send, time = {set:setTimeout, clear:clearTimeout}) {
+function createReader(synth, Utterance, send, time = {set:(fn,ms)=>globalThis.setTimeout(fn,ms), clear:id=>globalThis.clearTimeout(id)}) {
   let current = null;
   const transient = new Set(["network", "synthesis-failed", "synthesis-unavailable", "audio-busy", "interrupted", "canceled"]);
   function clear(s) { time.clear(s.timer); s.timer = null; }
