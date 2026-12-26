@@ -354,7 +354,20 @@ const readerController = (() => {
   window.addEventListener("resize", () => {
     if (bar && wordEnd > position) paint(position, wordEnd);
   });
+  let menuHint;
+  function showMenuHint(text) {
+    menuHint?.remove();
+    const hint = menuHint = document.createElement("div");
+    hint.dataset.edgeReadAloudUi = "";
+    hint.setAttribute("role", "status");
+    hint.style.cssText = "position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:2147483647;pointer-events:none;background:#222;color:white;padding:10px 14px;border-radius:8px;font:14px system-ui";
+    hint.textContent = text;
+    document.documentElement.append(hint);
+    setTimeout(() => hint.remove(), 5000);
+  }
   function activate(message) {
+    if (message.type === "reader-ready") return;
+    menuHint?.remove();
     if (message.type === "toggle") {
       const selected = selectionRange();
       if (selected) {
@@ -367,9 +380,24 @@ const readerController = (() => {
       }
     }
     if (message.type === "toggle" && bar) toggle();
-    else if (["toggle", "read-here", "read-selection"].includes(message.type)) {
-      const selected = message.type === "read-here" ? null : selectionRange();
-      start(selected ? null : message.type === "read-here" ? menuPoint : lastPoint, selected);
+    else if (message.type === "read-selection") {
+      const selected = selectionRange();
+      if (!selected || !selected.toString().trim()) {
+        showMenuHint("Select the text again, then choose “Read aloud selection”.");
+        return;
+      }
+      start(null, selected);
+    } else if (message.type === "read-here") {
+      // An on-demand reader missed the contextmenu event that opened this menu.
+      const point = menuPoint;
+      menuPoint = null;
+      if (!point || (!pdf && !point.node.isConnected)) {
+        showMenuHint("Right-click a word and choose “Read aloud from here” again.");
+        return;
+      }
+      start(point);
+    } else if (message.type === "toggle") {
+      start(lastPoint);
     }
   }
   if (!pdf) browser.runtime.onMessage.addListener(activate);
