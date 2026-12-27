@@ -1,0 +1,11 @@
+:root {color-scheme:light dark; font:17px/1.55 system-ui,sans-serif; background:light-dark(#f4f7fa,#151c24); color:light-dark(#152e44,#e9f1fb)}
+body {margin:0; display:grid; min-height:100vh; place-items:center}
+main {width:min(32rem,84vw); padding:3rem 0}
+header,div {display:flex; align-items:center; gap:.8rem; flex-wrap:wrap; font-weight:600}
+h1 {font-size:clamp(1.9rem,5vw,2.65rem); letter-spacing:-.04em; line-height:1.12; margin:2rem 0 1rem}
+button {font:inherit; font-weight:600; padding:.6rem 1.25rem; border-radius:.6rem; border:1px solid #8799ab; background:transparent; cursor:pointer}
+#play {color:white; background:#235b86; border-color:#235b86}
+button:disabled {opacity:.5; cursor:default}
+button:focus-visible {outline:3px solid #de9227; outline-offset:4px}
+#status {font-size:.92rem; font-weight:600; margin:1.5rem 0}
+footer {border-top:1px solid #8799ab77; padding-top:1rem; margin-top:2rem; font-size:.85rem; opacity:.8}

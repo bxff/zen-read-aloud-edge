@@ -1,0 +1,22 @@
+{
+  "manifest_version": 2,
+  "name": "Read Aloud Companion by bxff",
+  "version": "1.0.0",
+  "description": "Read HTML from a selected word with highlighting. Requires the desktop helper and Microsoft Edge. Online voices send reading text to Microsoft.",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "read-aloud-companion@bxff",
+      "strict_min_version": "142.0",
+      "data_collection_permissions": {"required": ["websiteContent"]}
+    }
+  },
+  "permissions": ["activeTab", "nativeMessaging", "storage", "menus"],
+  "background": {"scripts": ["background.js"]},
+  "content_security_policy": "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; object-src 'none'",
+  "icons": {"48": "icon.svg", "96": "icon.svg"},
+  "browser_action": {"default_title": "Read Aloud Companion", "default_icon": "icon.svg"},
+  "commands": {"toggle": {
+    "suggested_key": {"default": "Ctrl+Shift+U", "mac": "Command+Shift+U"},
+    "description": "Start, pause, or resume reading"
+  }}
+}
