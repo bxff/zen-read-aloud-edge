@@ -1,12 +1,19 @@
-# Read Aloud Companion
+# Read Aloud Companion 1.1
 
-Use this desktop helper with the matching Firefox or Zen add-on by bxff. Install Microsoft Edge and Python 3.10 or later first. Open Edge once to finish its setup. Extract this entire archive, open a terminal in the extracted directory, and run the command for your system.
+Starting a reading command immediately sends passages to Microsoft through Edge online voices. This includes local HTML and text after your selected word. Only use it for material you can share. There is no additional confirmation in the reader.
 
-- macOS — `python3 install.py`
-- Windows — `py -3 install.py`
+## Setup
 
-The installer registers a per-user native messaging host for this add-on. It requires no administrator access. Keep Python installed. To uninstall, close your reading sessions and run the same command with `--remove`, then remove the add-on in the browser.
+This version requires Python 3.10+, Microsoft Edge, the matching Firefox or Zen add-on and the Read Aloud Companion for Edge extension. The 1.0 helper cannot handle direct playback. The two versions register separate native hosts.
 
-Select a word on an HTML page and press Cmd+Shift+U on Mac or Ctrl+Shift+U on Windows. You can also click the toolbar button. The helper opens an Edge tab. Click **Allow and play** to start sharing text for this reading session. Keep the tab open and return to the original page for highlighting and controls. Use the shortcut again to pause or resume. To read only the selection, use **Read aloud selection** from the context menu. Close the toolbar before starting another selection.
+1. Extract this archive. From that directory run `python3 install.py` on macOS or `py -3 install.py` on Windows. This registers the native helper for the current user. Leave Python installed.
+2. Install Read Aloud Companion for Edge in the Edge profile you use for playback. For development, the extracted `edge` folder is the unpacked extension. Use an isolated development profile with Load unpacked. Keep the folder in place. The installer does not change your browser settings or install an extension automatically.
+3. With the matching Firefox or Zen add-on installed, select a word on a web page or local HTML file. Press Cmd+Shift+U on Mac or Ctrl+Shift+U on Windows, or click the toolbar button. Reading starts at that word and continues through the document. To hear just a selection, right-click and choose **Read aloud selection**.
 
-The helper serves a temporary player on this computer. The player uses Edge online voices, which send text to Microsoft. This includes local HTML and text following the selected word. Avoid confidential content. Choose **Stop sharing** in Edge or close the reader to end the session. Closing the reader cannot retract text already sent. An ordinary Edge tab can leave local browsing history. No account, API key, provider import, browser preference change or unsigned permanent extension is needed by this helper.
+## Controls
+
+Use the shortcut again to pause or resume. Change voice and speed from the reading toolbar. Press Escape, close the reader, or leave the page to stop. The companion button in Edge also stops playback. Text already sent cannot be recalled.
+
+If no voices appear, check that you installed both components, started Edge with the extension enabled and have an internet connection. Restart Edge after changing the native helper. No API key is needed.
+
+To uninstall, close the reader, remove the Edge extension and run the installer again with `--remove`. Remove the Firefox add-on separately to clear its settings.

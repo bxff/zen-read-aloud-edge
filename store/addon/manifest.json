@@ -1,8 +1,8 @@
 {
   "manifest_version": 2,
   "name": "Read Aloud Companion by bxff",
-  "version": "1.0.0",
-  "description": "Read HTML from a selected word with highlighting. Requires the desktop helper and Microsoft Edge. Online voices send reading text to Microsoft.",
+  "version": "1.1.0",
+  "description": "Read HTML from a word with highlighting. Requires the desktop helper and companion Edge extension. Reading sends text to Microsoft immediately.",
   "browser_specific_settings": {
     "gecko": {
       "id": "read-aloud-companion@bxff",

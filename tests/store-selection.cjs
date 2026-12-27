@@ -2,7 +2,7 @@ const assert = require("node:assert/strict");
 const {execFileSync} = require("node:child_process");
 const vm = require("node:vm");
 const path = require("node:path");
-const archive = path.join(__dirname, "../store/dist/read-aloud-companion-1.0.0.zip");
+const archive = path.join(__dirname, "../store/dist/read-aloud-companion-1.1.0.zip");
 const read = name => execFileSync("python3", ["-c",
   "import sys,zipfile;sys.stdout.buffer.write(zipfile.ZipFile(sys.argv[1]).read(sys.argv[2]))",archive,name],{encoding:"utf8"});
 const source=read("reader.js");

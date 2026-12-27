@@ -1,0 +1,20 @@
+{
+  "manifest_version": 3,
+  "name": "Read Aloud Companion for Edge",
+  "description": "Play reading requests from the bxff desktop helper using Edge online voices. Microsoft receives reading text.",
+  "version": "1.1.0",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA5i85SAHseR+t7Ljxv1fCDluRABztzu73Zev0pctt538LilyIlK5ptsJfvoVQG8562kWMVjhoqDjG+ic1qXzlMLDGDBzUhPMimzV2MoDqhLJhlNoCv5D7jOSxlXEhj0qxCkeS7HgEXOpVpH+KeDi838jYFmK7vY3RIgTzQxFIGowggmssD8FUCxt21j6OfHfaJhXjufqEeSxJEL/7RxtqjBQr0YSrbRA3um6gAzwfZC/KlU6UC4DKal42rqvONYfp2cRP7hos2QGeSky/ua7hLLH07gfLBcvUFMCW6EnFi0FZGbKJ+nH9owPygSyfSmodqu0/kPGjfxbXdl4bkD4d6QIDAQAB",
+  "permissions": [
+    "nativeMessaging",
+    "tts"
+  ],
+  "background": {
+    "service_worker": "player.js"
+  },
+  "action": {
+    "default_title": "Stop Read Aloud"
+  },
+  "icons": {
+    "128": "icon.png"
+  }
+}

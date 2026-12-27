@@ -49,8 +49,8 @@ browser.runtime.onConnect.addListener(client => {
   if (client.name !== "read-aloud" || client.sender.id !== browser.runtime.id ||
       !client.sender.tab || client.sender.frameId !== 0) return;
   active?.disconnect();
-  const host = browser.runtime.connectNative("com.bxff.readaloud");
-  let approved = false, closed = false;
+  const host = browser.runtime.connectNative("com.bxff.readaloud.direct");
+  let ready = false, closed = false;
   const voices = new Set();
   function fail(message) {
     if (closed) return;
@@ -70,26 +70,25 @@ browser.runtime.onConnect.addListener(client => {
     client.disconnect();
   }};
   active = session;
-  host.onDisconnect.addListener(() => fail("Check the desktop helper and Microsoft Edge. Close the reader and try again."));
-  client.postMessage({kind: "voices", voices: []});
+  host.onDisconnect.addListener(() => fail("Check the 1.1 helper and Edge extension. Close the reader and try again."));
+  client.postMessage({kind: "connecting"});
   host.onMessage.addListener(event => {
     if (closed) return;
     if (event.kind === "failure") return fail(event.message);
     if (event.kind === "voices") {
-      // The player publishes a catalog only after a trusted click in Edge.
-      const list = event.voices.filter(v => !v.local && /^Microsoft .+ Online \(Natural\)/.test(v.name))
+      const list = event.voices.filter(v => typeof v.lang === "string" && !v.local && /^Microsoft .+ Online \(Natural\)/.test(v.name))
         .map(v => ({id: v.id, name: v.name, lang: v.lang, provider: "Edge", batchText: true}));
       if (!list.length) return;
       voices.clear();
       for (const v of list) voices.add(v.id);
-      approved = true;
+      ready = true;
       client.postMessage({kind: "voices", voices: list});
-    } else if (approved && ["start","boundary","retrying","error","end"].includes(event.kind)) {
+    } else if (ready && ["start","boundary","retrying","error","end"].includes(event.kind)) {
       client.postMessage(event);
     }
   });
   client.onMessage.addListener(cmd => {
-    if (closed || !approved) return;
+    if (closed || !ready) return;
     if (["pause","resume","cancel"].includes(cmd.type)) host.postMessage({type: cmd.type});
     if (cmd.type === "speak" && voices.has(cmd.voice) && typeof cmd.text === "string" &&
         cmd.text.length <= 900 && Number.isFinite(cmd.rate) && cmd.rate >= 0.5 && cmd.rate <= 2) {

@@ -23,7 +23,7 @@ const hosts = [], calls = [];
 let receiver = false;
 const browser = {
   runtime:{id, onConnect:event(), connectNative(name) {
-    assert.equal(name, "com.bxff.readaloud");
+    assert.equal(name, "com.bxff.readaloud.direct");
     const host=port(); hosts.push(host); return host;
   }},
   browserAction:{onClicked:event(),async setTitle(){},async setBadgeText(){}},
@@ -78,6 +78,6 @@ async function run() {
   assert.equal(hosts[1].sent.length,0);
   second.onDisconnect.emit();
   assert.ok(hosts[1].closed);
-  console.log("Store activation, navigation cancellation, per-session consent, voice filtering and disconnect passed.");
+  console.log("Store activation, navigation cancellation, voice readiness, voice filtering and disconnect passed.");
 }
 run().catch(e=>{console.error(e);process.exitCode=1;});
